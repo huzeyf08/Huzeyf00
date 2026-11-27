@@ -1,0 +1,402 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>دفتر بزرگ ثبت مشتریان</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:15px;
+ font-family:Tahoma,Arial;
+ background:#eee8dc;color:#172c48;
+}
+.container{max-width:1600px;margin:auto}
+header{
+ background:#092b50;color:white;text-align:center;
+ padding:25px;border:4px solid #d6ad50;
+ border-radius:35px;font-size:25px;font-weight:bold;
+}
+header small{display:block;color:#ffda72;font-size:15px;margin-top:12px}
+.panel{
+ background:#f7f8ff;padding:20px;margin-top:18px;
+ border:2px solid #173b63;border-radius:15px;
+ box-shadow:0 3px 9px #999;
+}
+h3{margin-top:0;color:#12375f}
+.form{
+ display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));
+ gap:12px;
+}
+label{font-size:13px;font-weight:bold}
+input,textarea,select{
+ width:100%;padding:12px;margin-top:7px;
+ border:1px solid #b9c3d1;border-radius:8px;
+ font-family:Tahoma;background:white;font-size:14px;
+}
+textarea{grid-column:1/-1;resize:vertical}
+button{
+ border:0;border-radius:9px;padding:12px 18px;
+ font-family:Tahoma;font-weight:bold;cursor:pointer;
+ color:white;background:#087d36;
+}
+button:hover{opacity:.85}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}
+.blue{background:#0873ca}
+.purple{background:#7837a8}
+.gray{background:#454b55}
+.red{background:#c62828}
+.edit{background:#098b42;padding:7px}
+.delete{background:#c62828;padding:7px}
+.search{max-width:400px}
+.stats{
+ display:flex;gap:12px;flex-wrap:wrap;margin-top:15px
+}
+.stat{
+ background:#0b3158;color:white;padding:16px;
+ border-radius:12px;flex:1;min-width:170px;
+ text-align:center;font-weight:bold;
+}
+.stat strong{display:block;font-size:23px;color:#ffdb78;margin-top:8px}
+.tablebox{overflow-x:auto;margin-top:15px}
+table{
+ width:100%;min-width:1150px;
+ border-collapse:collapse;background:white;
+}
+th{
+ background:#d8e6f6;color:#122c4b;
+ padding:13px;border:1px solid #8195ac;
+}
+td{
+ padding:12px;border:1px solid #bbb;
+ text-align:center;font-size:13px;
+}
+tr:nth-child(even){background:#f2f4f8}
+tr:hover{background:#e5efff}
+.footer{
+ text-align:center;background:#0a2e54;color:white;
+ padding:16px;margin-top:18px;border-radius:12px;
+}
+@media(max-width:750px){
+ body{padding:7px}
+ header{font-size:19px}
+ .form{grid-template-columns:repeat(2,minmax(120px,1fr))}
+ .panel{padding:12px}
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+📒 دفتر بزرگ ثبت مشتریان
+<small>مدیریت کامل سفارشات، مبالغ و قراردادها</small>
+</header>
+
+<section class="panel">
+<h3>➕ ثبت مشتری جدید</h3>
+
+<form id="customerForm">
+<div class="form">
+
+<label>نام و نام خانوادگی
+<input id="name" required placeholder="نام مشتری">
+</label>
+
+<label>شماره تلفن
+<input id="phone" placeholder="شماره تماس">
+</label>
+
+<label>آدرس
+<input id="address" placeholder="آدرس مشتری">
+</label>
+
+<label>متراژ (متر)
+<input id="meters" type="number" min="0" step="0.01" placeholder="مثلاً 120">
+</label>
+
+<label>مبلغ کل (تومان)
+<input id="total" type="number" min="0" placeholder="مبلغ کل">
+</label>
+
+<label>مبلغ پرداخت‌شده (تومان)
+<input id="paid" type="number" min="0" placeholder="مبلغ پرداختی">
+</label>
+
+<label>تاریخ شروع (شمسی)
+<input id="start" required placeholder="۱۴۰۵/۰۹/۰۶">
+</label>
+
+<label>تاریخ تحویل (شمسی)
+<input id="end" placeholder="۱۴۰۵/۱۰/۰۶">
+</label>
+
+<label>نوع سفارش
+<select id="type">
+<option>عادی</option>
+<option>نقدی</option>
+<option>اقساطی</option>
+<option>ویژه</option>
+</select>
+</label>
+
+<label>وضعیت سفارش
+<select id="status">
+<option>در حال انجام</option>
+<option>تکمیل شده</option>
+<option>تحویل داده شده</option>
+<option>لغو شده</option>
+</select>
+</label>
+
+<label>توضیحات
+<input id="description" placeholder="توضیحات سفارش">
+</label>
+
+</div>
+
+<div class="actions">
+<button type="submit" id="saveBtn">💾 ثبت در دفتر</button>
+<button type="button" class="gray" onclick="resetForm()">پاک کردن فرم</button>
+</div>
+</form>
+</section>
+
+<section class="panel">
+<h3>📊 آمار مشتریان</h3>
+<div class="stats">
+<div class="stat">تعداد کل مشتریان<strong id="count">۰</strong></div>
+<div class="stat">مجموع مبالغ<strong id="sum">۰</strong></div>
+<div class="stat">مجموع پرداختی<strong id="payments">۰</strong></div>
+<div class="stat">مجموع باقی‌مانده<strong id="remaining">۰</strong></div>
+</div>
+</section>
+
+<section class="panel">
+<h3>📋 فهرست تمام مشتریان</h3>
+
+<div class="actions">
+<input class="search" id="search" placeholder="🔍 جست‌وجوی نام، تلفن یا آدرس...">
+<button class="blue" onclick="exportCSV()">⬇ خروجی اکسل (CSV)</button>
+<button class="purple" onclick="window.print()">🖨 چاپ دفتر</button>
+</div>
+
+<div class="tablebox">
+<table>
+<thead>
+<tr>
+<th>ردیف</th>
+<th>نام مشتری</th>
+<th>تلفن</th>
+<th>آدرس</th>
+<th>متراژ</th>
+<th>مبلغ کل</th>
+<th>پرداختی</th>
+<th>باقی‌مانده</th>
+<th>تاریخ شروع</th>
+<th>تاریخ تحویل</th>
+<th>نوع سفارش</th>
+<th>وضعیت</th>
+<th>توضیحات</th>
+<th>عملیات</th>
+</tr>
+</thead>
+<tbody id="table"></tbody>
+</table>
+</div>
+</section>
+
+<div class="footer">
+👥 دفتر مدیریت مشتریان | اطلاعات به صورت خودکار در همین مرورگر ذخیره می‌شود.
+</div>
+
+</div>
+
+<script>
+let customers = JSON.parse(
+ localStorage.getItem("myCustomers") || "[]"
+);
+let editId = null;
+
+const $ = id => document.getElementById(id);
+
+function toPersianNumber(value){
+ return String(value).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d))
+ .replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d));
+}
+
+function todayJalali(){
+ return new Intl.DateTimeFormat("fa-IR-u-ca-persian",{
+  year:"numeric",month:"2-digit",day:"2-digit"
+ }).format(new Date()).replace(/-/g,"/");
+}
+
+$("start").value = todayJalali();
+
+function money(value){
+ return Number(value || 0).toLocaleString("fa-IR");
+}
+
+function saveData(){
+ localStorage.setItem("myCustomers",JSON.stringify(customers));
+}
+
+function resetForm(){
+ $("customerForm").reset();
+ editId=null;
+ $("start").value=todayJalali();
+ $("saveBtn").textContent="💾 ثبت در دفتر";
+}
+
+$("customerForm").addEventListener("submit",function(e){
+ e.preventDefault();
+
+ const total=Number($("total").value || 0);
+ const paid=Number($("paid").value || 0);
+
+ if(paid>total){
+  alert("مبلغ پرداختی نمی‌تواند بیشتر از مبلغ کل باشد.");
+  return;
+ }
+
+ const data={
+  name:$("name").value.trim(),
+  phone:$("phone").value.trim(),
+  address:$("address").value.trim(),
+  meters:Number($("meters").value || 0),
+  total:total,
+  paid:paid,
+  start:toPersianNumber($("start").value),
+  end:toPersianNumber($("end").value),
+  type:$("type").value,
+  status:$("status").value,
+  description:$("description").value.trim()
+ };
+
+ if(editId!==null){
+  customers[editId]=data;
+ }else{
+  customers.push(data);
+ }
+
+ saveData();
+ resetForm();
+ render();
+});
+
+function render(){
+ const search=$("search").value.trim().toLowerCase();
+ const table=$("table");
+ table.innerHTML="";
+
+ let sum=0,payments=0,remaining=0;
+
+ customers.forEach(c=>{
+  sum+=c.total;
+  payments+=c.paid;
+  remaining+=c.total-c.paid;
+ });
+
+ $("count").textContent=customers.length.toLocaleString("fa-IR");
+ $("sum").textContent=money(sum);
+ $("payments").textContent=money(payments);
+ $("remaining").textContent=money(remaining);
+
+ let visible=customers.map((c,i)=>({...c,index:i})).filter(c=>{
+  return [c.name,c.phone,c.address,c.description]
+  .join(" ").toLowerCase().includes(search);
+ });
+
+ visible.forEach((c,n)=>{
+  const tr=document.createElement("tr");
+  const values=[
+   n+1,c.name,c.phone,c.address,c.meters,
+   money(c.total),money(c.paid),
+   money(c.total-c.paid),c.start,c.end,
+   c.type,c.status,c.description
+  ];
+
+  values.forEach(value=>{
+   const td=document.createElement("td");
+   td.textContent=value;
+   tr.appendChild(td);
+  });
+
+  const td=document.createElement("td");
+  const edit=document.createElement("button");
+  edit.className="edit";
+  edit.textContent="✏ ویرایش";
+  edit.onclick=()=>editCustomer(c.index);
+
+  const del=document.createElement("button");
+  del.className="delete";
+  del.textContent="🗑 حذف";
+  del.onclick=()=>deleteCustomer(c.index);
+
+  td.append(edit,del);
+  tr.appendChild(td);
+  table.appendChild(tr);
+ });
+
+ if(visible.length===0){
+  const tr=document.createElement("tr");
+  const td=document.createElement("td");
+  td.colSpan=14;
+  td.textContent="مشتری‌ای پیدا نشد.";
+  tr.appendChild(td);
+  table.appendChild(tr);
+ }
+}
+
+function editCustomer(i){
+ const c=customers[i];
+ editId=i;
+
+ Object.keys(c).forEach(key=>{
+  if($(key)) $(key).value=c[key];
+ });
+
+ $("saveBtn").textContent="💾 ذخیره تغییرات";
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function deleteCustomer(i){
+ if(confirm("آیا از حذف این مشتری مطمئن هستید؟")){
+  customers.splice(i,1);
+  saveData();
+  render();
+ }
+}
+
+$("search").addEventListener("input",render);
+
+function exportCSV(){
+ const headers=[
+  "نام","تلفن","آدرس","متراژ","مبلغ کل",
+  "پرداختی","باقی مانده","تاریخ شروع",
+  "تاریخ تحویل","نوع سفارش","وضعیت","توضیحات"
+ ];
+
+ const rows=customers.map(c=>[
+  c.name,c.phone,c.address,c.meters,c.total,c.paid,
+  c.total-c.paid,c.start,c.end,c.type,c.status,c.description
+ ]);
+
+ const csv="\uFEFF"+[headers,...rows]
+ .map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(","))
+ .join("\n");
+
+ const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="دفتر-مشتریان.csv";
+ a.click();
+ URL.revokeObjectURL(url);
+}
+
+render();
+</script>
+</body>
+</html>
